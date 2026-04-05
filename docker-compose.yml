@@ -1,0 +1,41 @@
+version: "3.9"
+
+services:
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: fms-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: fms_db
+      POSTGRES_USER: fms_user
+      POSTGRES_PASSWORD: fms_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: fms-backend
+    restart: always
+    depends_on:
+      - postgres
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fms_db
+      SPRING_DATASOURCE_USERNAME: fms_user
+      SPRING_DATASOURCE_PASSWORD: fms_password
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build: ./frontend
+    container_name: fms-frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  postgres_data:
